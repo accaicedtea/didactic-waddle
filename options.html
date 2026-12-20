@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>StreamTube – Impostazioni</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="page">
+    <header class="head">
+      <span class="signal-dot"></span>
+      <h1>StreamTube</h1>
+      <span class="meta mono">v<span id="version"></span></span>
+    </header>
+    <p class="lead">Impostazioni del sito preferito. L'icona dell'estensione continua ad aprire la popup
+      per rilevare e scaricare gli stream.</p>
+
+    <form id="form">
+      <section class="group">
+        <h2>Sito</h2>
+        <label for="site-url">Sito da aprire</label>
+        <input id="site-url" type="url" inputmode="url" autocomplete="url" placeholder="https://esempio.com/">
+        <p class="hint">Qualsiasi indirizzo http/https. Si apre con il pulsante sito nella popup.</p>
+
+        <label class="check" for="open-startup">
+          <input id="open-startup" type="checkbox">
+          <span>Apri il sito all'avvio del browser</span>
+        </label>
+      </section>
+
+      <section class="group">
+        <h2>Download</h2>
+        <label for="download-folder">Sottocartella download</label>
+        <input id="download-folder" type="text" autocomplete="off" placeholder="es. StreamTube">
+        <p class="hint">I file vengono salvati nella cartella Download del browser, dentro questa sottocartella.
+          Per sicurezza i browser non permettono a un'estensione di impostare un percorso assoluto;
+          attiva l'opzione qui sotto per scegliere una cartella qualsiasi a ogni download.</p>
+
+        <label class="check" for="ask-saveas">
+          <input id="ask-saveas" type="checkbox">
+          <span>Chiedi dove salvare ogni file (finestra “Salva con nome”)</span>
+        </label>
+      </section>
+
+      <div class="row">
+        <button id="btn-save" class="btn primary" type="submit">Salva</button>
+        <button id="btn-open" class="btn" type="button">Apri ora</button>
+        <button id="btn-folder" class="btn" type="button">Apri cartella download</button>
+        <button id="btn-reset" class="btn ghost" type="button">Predefinito</button>
+      </div>
+    </form>
+
+    <p id="status" role="status" aria-live="polite"></p>
+    <p class="meta foot">Il sito predefinito dei pacchetti si imposta in fase di build con
+      <code>STREAMTUBE_SITE_URL</code>.</p>
+  </main>
+
+  <script src="utils/site.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

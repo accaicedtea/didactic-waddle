@@ -1,0 +1,12 @@
+ffmpeg.wasm — componenti inclusi in questa estensione
+======================================================
+
+- @ffmpeg/ffmpeg 0.12.15 — licenza MIT
+  https://github.com/ffmpegwasm/ffmpeg.wasm
+- @ffmpeg/core 0.12.10 — ffmpeg compilato in WebAssembly
+  licenza GPL-2.0-or-later
+  https://github.com/ffmpegwasm/ffmpeg.wasm
+
+L'estensione include ffmpeg-core (GPL-2.0-or-later): la ridistribuzione
+deve rispettare la licenza GPL. Sicurezza/limiti: ffmpeg gira interamente
+in WebAssembly nel browser, senza binari nativi e senza inviare dati a terzi.
