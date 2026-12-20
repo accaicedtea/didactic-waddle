@@ -3,6 +3,24 @@
 Rileva gli stream di un sito, li scarica e, quando audio e video sono separati, li unisce con
 **ffmpeg.wasm** in un unico file. Supporta HLS, MPEG-DASH, file diretti e YouTube.
 
+## Scarica e installa (Windows, macOS, Linux)
+
+Pagina di installazione: **https://accaicedtea.github.io/didactic-waddle/**
+Release con i pacchetti: **https://github.com/accaicedtea/didactic-waddle/releases/latest**
+
+- **Chrome / Brave / Edge**: scarica `streamtube-chrome.zip`, estrailo, apri `chrome://extensions`
+  (o `brave://extensions`, `edge://extensions`), attiva *Modalità sviluppatore* e premi
+  *Carica estensione non pacchettizzata* scegliendo la cartella estratta.
+- **Firefox**: scarica `streamtube-firefox.zip`, estrailo, apri
+  `about:debugging#/runtime/this-firefox` → *Carica componente aggiuntivo temporaneo…* → `manifest.json`.
+  Per l'installazione permanente serve Firefox Developer Edition / Nightly / ESR con
+  `xpinstall.signatures.required=false` e il file `streamtube-firefox.xpi`.
+- **Aggiornamenti**: pubblichiamo una release a ogni tag `v*`; la pagina di installazione punta
+  sempre a `releases/latest`, quindi i pulsanti scaricano l'ultima versione.
+
+L'estensione è cross-platform: è un'estensione del browser, Windows/macOS/Linux cambiano solo
+nel comando per estrarre lo ZIP (`Estrai tutto`, doppio clic, `unzip`).
+
 ## Cosa fa
 
 - **HLS**: playlist master e media, fMP4 e MPEG-TS, byterange, **AES-128**; tracce audio separate
@@ -28,7 +46,12 @@ Rileva gli stream di un sito, li scarica e, quando audio e video sono separati, 
 - **Intera stagione TV**: rileva il pulsante “prossimo episodio”, scarica tutti gli episodi in
   sequenza e li organizza in cartelle per serie/stagione.
 
-## Installazione e pacchetti da condividere
+## Build e release automatica
+
+Il workflow GitHub Actions `.github/workflows/release.yml` esegue test, build e pubblica la
+release `v<versione di manifest.json>` con i tre pacchetti, sia su push di un tag `v*` sia
+manualmente da Actions → *Build e release* → *Run workflow*. Per usare un sito predefinito nel
+pacchetto imposta la variabile di repository `STREAMTUBE_SITE_URL` (Settings → Variables).
 
 ```sh
 ./build.sh

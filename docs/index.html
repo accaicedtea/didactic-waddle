@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StreamTube — scarica i video che stai guardando</title>
+  <meta name="description" content="Estensione per Brave, Chrome, Edge e Firefox: rileva stream HLS/DASH e YouTube, unisce audio e video con ffmpeg e scarica intere stagioni. Windows, macOS e Linux.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111214'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23f0a445'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111214;
+      --surface: #1b1e22;
+      --surface-2: #15171a;
+      --border: rgba(255, 255, 255, .08);
+      --border-strong: rgba(255, 255, 255, .18);
+      --text: #e8eaee;
+      --text-2: #b0b6c0;
+      --muted: #7f8793;
+      --accent: #f0a445;
+      --accent-ink: #1b1305;
+      --ok: #5cc38c;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .meta { color: var(--muted); font-size: 13px; }
+
+    /* header */
+    header.top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 0;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(92, 195, 140, .18);
+    }
+
+    .wordmark { font-weight: 600; letter-spacing: -.01em; }
+
+    header.top .spacer { flex: 1; }
+
+    header.top nav { display: flex; gap: 20px; font-size: 14px; }
+    header.top nav a { color: var(--text-2); }
+    header.top nav a:hover { color: var(--text); text-decoration: none; }
+
+    /* hero */
+    .hero {
+      padding: 56px 0 40px;
+      max-width: 720px;
+    }
+
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(30px, 5vw, 44px);
+      line-height: 1.12;
+      font-weight: 600;
+      letter-spacing: -.02em;
+    }
+
+    .hero p {
+      margin: 0 0 28px;
+      color: var(--text-2);
+      font-size: 17px;
+      max-width: 620px;
+    }
+
+    .downloads {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+
+    .dl {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .dl h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .dl .meta { margin: -6px 0 0; }
+
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--border-strong); text-decoration: none; }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 500;
+    }
+
+    .btn.primary:hover { filter: brightness(1.06); }
+
+    .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+    .os {
+      display: flex;
+      gap: 8px;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .os span {
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    /* sezioni */
+    section {
+      padding: 40px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    section h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+    }
+
+    section > p.lead {
+      margin: 0 0 24px;
+      color: var(--text-2);
+      max-width: 640px;
+    }
+
+    /* installazione */
+    .tabs {
+      display: inline-flex;
+      gap: 2px;
+      padding: 2px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tabs button {
+      height: 32px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-2);
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .tabs button[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .panel[hidden] { display: none; }
+
+    ol.steps {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: step;
+      display: grid;
+      gap: 12px;
+    }
+
+    ol.steps li {
+      counter-increment: step;
+      position: relative;
+      padding: 14px 16px 14px 48px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-2);
+    }
+
+    ol.steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 16px;
+      top: 14px;
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font: 11px/1 var(--mono);
+    }
+
+    ol.steps li strong { color: var(--text); font-weight: 500; }
+
+    code {
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .note {
+      margin: 16px 0 0;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--accent);
+      border-radius: 10px;
+      color: var(--text-2);
+      font-size: 13px;
+    }
+
+    /* funzioni */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .card {
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .card p { margin: 0; color: var(--text-2); font-size: 14px; }
+
+    ul.plain {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      color: var(--text-2);
+      max-width: 680px;
+    }
+
+    ul.plain li::before { content: "—"; margin-right: 10px; color: var(--muted); }
+
+    footer {
+      padding: 28px 0 40px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 760px) {
+      .downloads, .grid { grid-template-columns: 1fr; }
+      header.top nav { display: none; }
+      .hero { padding-top: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <span class="dot" title="Pronto"></span>
+      <span class="wordmark">StreamTube</span>
+      <span class="meta mono">v2.9.0</span>
+      <span class="spacer"></span>
+      <nav>
+        <a href="#installa">Installa</a>
+        <a href="#funzioni">Funzioni</a>
+        <a href="#domande">Domande</a>
+        <a href="https://github.com/accaicedtea/didactic-waddle">GitHub</a>
+      </nav>
+    </header>
+
+    <div class="hero">
+      <h1>Scarica i video che stai guardando.</h1>
+      <p>Estensione per Brave, Chrome, Edge e Firefox: rileva gli stream video della pagina
+        (HLS, DASH, YouTube), unisce audio e video con ffmpeg e salva intere stagioni.
+        Funziona su Windows, macOS e Linux.</p>
+
+      <div class="downloads">
+        <div class="dl">
+          <h2>Chrome · Brave · Edge</h2>
+          <p class="meta">Pacchetto ZIP, 9,8 MB · manifest V3</p>
+          <div class="row">
+            <a class="btn primary" href="https://github.com/accaicedtea/didactic-waddle/releases/latest/download/streamtube-chrome.zip">
+              <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              Scarica .zip
+            </a>
+            <a href="#installa" data-tab-link="chromium">Come si installa</a>
+          </div>
+        </div>
+
+        <div class="dl">
+          <h2>Firefox</h2>
+          <p class="meta">Pacchetto ZIP o XPI, 9,8 MB</p>
+          <div class="row">
+            <a class="btn primary" href="https://github.com/accaicedtea/didactic-waddle/releases/latest/download/streamtube-firefox.zip">
+              <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              Scarica .zip
+            </a>
+            <a class="btn" href="https://github.com/accaicedtea/didactic-waddle/releases/latest/download/streamtube-firefox.xpi">Scarica .xpi</a>
+          </div>
+          <p class="meta">Lo ZIP si carica temporaneamente da <code>about:debugging</code>. L'XPI richiede Firefox Developer Edition, Nightly o ESR (vedi sotto).</p>
+        </div>
+      </div>
+
+      <div class="os">
+        <span>Windows</span>
+        <span>macOS</span>
+        <span>Linux</span>
+      </div>
+    </div>
+
+    <section id="installa">
+      <h2>Installazione</h2>
+      <p class="lead">L'estensione non è su Chrome Web Store né su addons.mozilla.org: si installa dal
+        pacchetto scaricato. Serve una volta sola, poi si aggiorna ricaricando la cartella.</p>
+
+      <div class="tabs" role="tablist" aria-label="Browser">
+        <button role="tab" aria-selected="true" data-tab="chromium">Chrome, Brave, Edge</button>
+        <button role="tab" aria-selected="false" data-tab="firefox">Firefox</button>
+      </div>
+
+      <div class="panel" id="panel-chromium" role="tabpanel">
+        <ol class="steps">
+          <li><strong>Scarica e estrai lo ZIP.</strong> Windows: tasto destro sul file → <em>Estrai tutto</em>.
+            macOS: doppio clic. Linux: <code>unzip streamtube-chrome.zip -d streamtube</code>.
+            Dentro la cartella deve esserci <code>manifest.json</code>.</li>
+          <li>Apri la pagina delle estensioni del browser: <code>chrome://extensions</code>,
+            <code>brave://extensions</code> oppure <code>edge://extensions</code>.</li>
+          <li>Attiva <strong>Modalità sviluppatore</strong> (interruttore in alto a destra; su Edge si chiama
+            <em>Modalità sviluppo</em>).</li>
+          <li>Clicca <strong>Carica estensione non pacchettizzata</strong> (Edge: <em>Carica decompressa</em>) e
+            scegli la cartella estratta.</li>
+          <li>Fissa l'icona di StreamTube sulla barra del browser: apri un sito con un video, avvia la
+            riproduzione e clicca l'icona per vedere gli stream.</li>
+        </ol>
+        <p class="note">L'estensione resta installata finché la cartella estratta non viene spostata o
+          cancellata. Per aggiornarla, sostituisci i file nella stessa cartella e premi “Ricarica” in
+          <code>chrome://extensions</code>.</p>
+      </div>
+
+      <div class="panel" id="panel-firefox" role="tabpanel" hidden>
+        <ol class="steps">
+          <li><strong>Scarica lo ZIP di Firefox e estrailo</strong> (Windows: tasto destro → <em>Estrai tutto</em>;
+            macOS: doppio clic; Linux: <code>unzip streamtube-firefox.zip -d streamtube</code>).</li>
+          <li>Apri <code>about:debugging#/runtime/this-firefox</code>.</li>
+          <li>Clicca <strong>Carica componente aggiuntivo temporaneo…</strong> e scegli il file
+            <code>manifest.json</code> dentro la cartella estratta.</li>
+          <li>L'estensione è attiva fino alla chiusura di Firefox. Per riattivarla, ripeti il passaggio 3.</li>
+        </ol>
+        <p class="note">Per un'installazione permanente in Firefox serve un pacchetto firmato da Mozilla.
+          In alternativa usa <strong>Firefox Developer Edition</strong>, <strong>Nightly</strong> o <strong>ESR</strong>:
+          apri <code>about:config</code>, porta <code>xpinstall.signatures.required</code> a <code>false</code>,
+          poi <code>about:addons</code> → ingranaggio → <em>Installa componente aggiuntivo da file…</em> →
+          scegli il file <code>streamtube-firefox.xpi</code>. Se disponibile, questa è l'installazione
+          permanente.</p>
+      </div>
+    </section>
+
+    <section id="funzioni">
+      <h2>Cosa fa</h2>
+      <p class="lead">Pensata per chi vuole tenere i propri video: niente limiti di dimensione,
+        tutto elaborato nel browser.</p>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Rileva gli stream</h3>
+          <p>HLS, DASH, file diretti e YouTube, con playlist separate audio/video, AES-128 e
+            richieste intercettate anche dentro gli iframe.</p>
+        </div>
+        <div class="card">
+          <h3>Unisce con ffmpeg</h3>
+          <p>Video e audio vengono scaricati in parallelo e uniti in MP4 con ffmpeg.wasm,
+            direttamente nella scheda di elaborazione dell'estensione.</p>
+        </div>
+        <div class="card">
+          <h3>Intere stagioni</h3>
+          <p>Riconosce il pulsante “prossimo episodio” (anche dentro il player e nei siti SPA),
+            scarica un episodio dopo l'altro e li ordina in
+            <span class="mono">Serie/Stagione 01/Episodio 01 - Titolo.mp4</span>.</p>
+        </div>
+        <div class="card">
+          <h3>Download sotto controllo</h3>
+          <p>Barra dei download in corso visibile su ogni scheda, percentuale, annullamento e
+            cronologia recente con “Mostra” nel gestore download.</p>
+        </div>
+        <div class="card">
+          <h3>Impostazioni</h3>
+          <p>Sito da aprire all'avvio, sottocartella dei download, finestra “Salva con nome”
+            per scegliere una cartella qualsiasi.</p>
+        </div>
+        <div class="card">
+          <h3>Nessun blocco artificiale</h3>
+          <p>Nessun limite di durata o dimensione: l'unico limite è la memoria del browser.
+            DRM e contenuti protetti non vengono aggirati.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="domande">
+      <h2>Domande</h2>
+      <ul class="plain">
+        <li><strong>Serve un account o un sito preferito?</strong> No: il sito si imposta dalle
+          impostazioni (pulsante con le levette nella popup) oppure si lascia vuoto.</li>
+        <li><strong>Perché il browser chiede il permesso “tutti i siti”?</strong> L'estensione deve
+          leggere gli stream su qualunque pagina tu decida di usare e chiedere il pulsante “prossimo
+          episodio” dentro gli iframe del player.</li>
+        <li><strong>Funziona su qualsiasi sistema?</strong> Sì: è un'estensione del browser, quindi
+          Windows, macOS e Linux sono equivalenti. I passaggi cambiano solo per estrarre lo ZIP.</li>
+        <li><strong>I download sono permanenti?</strong> Sì, finiscono nella cartella Download del
+          browser (o dove scegli con “Salva con nome”). La cronologia recente è locale e limitata a 30 voci.</li>
+        <li><strong>Posso usarla su un sito con DRM?</strong> No, e non tenta di aggirarlo: gli stream
+          protetti non hanno un file scaricabile.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>StreamTube 2.9.0 · licenza Apache 2.0</span>
+      <span><a href="https://github.com/accaicedtea/didactic-waddle">Codice su GitHub</a> ·
+        <a href="https://github.com/accaicedtea/didactic-waddle/releases">Tutte le versioni</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs button'));
+      function show(name) {
+        tabs.forEach(function (tab) {
+          var on = tab.getAttribute('data-tab') === name;
+          tab.setAttribute('aria-selected', on ? 'true' : 'false');
+          var panel = document.getElementById('panel-' + tab.getAttribute('data-tab'));
+          if (panel) panel.hidden = !on;
+        });
+      }
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () { show(tab.getAttribute('data-tab')); });
+      });
+      Array.prototype.slice.call(document.querySelectorAll('[data-tab-link]')).forEach(function (link) {
+        link.addEventListener('click', function () { show(link.getAttribute('data-tab-link')); });
+      });
+    })();
+  </script>
+</body>
+</html>

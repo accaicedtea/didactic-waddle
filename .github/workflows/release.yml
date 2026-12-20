@@ -1,0 +1,55 @@
+name: Build e release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Test
+        run: node --test tests/*.test.js
+
+      - name: Build pacchetti
+        env:
+          STREAMTUBE_SITE_URL: ${{ vars.STREAMTUBE_SITE_URL }}
+        run: sh ./build.sh
+
+      - name: Pubblica la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          VERSION=$(python3 -c "import json; print(json.load(open('manifest.json'))['version'])")
+          TAG="v$VERSION"
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_NAME" != "$TAG" ]; then
+            echo "::error::Il tag $GITHUB_REF_NAME non corrisponde a manifest.json ($VERSION)"
+            exit 1
+          fi
+          if ! ls dist/streamtube-chrome.zip dist/streamtube-firefox.zip dist/streamtube-firefox.xpi >/dev/null 2>&1; then
+            echo "::error::Pacchetti mancanti in dist/"
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG già presente: aggiorno i pacchetti"
+            gh release upload "$TAG" dist/streamtube-chrome.zip dist/streamtube-firefox.zip dist/streamtube-firefox.xpi --clobber
+          else
+            gh release create "$TAG" \
+              dist/streamtube-chrome.zip \
+              dist/streamtube-firefox.zip \
+              dist/streamtube-firefox.xpi \
+              --title "StreamTube $VERSION" \
+              --notes-file .github/release-notes.md \
+              --target "$GITHUB_SHA"
+          fi
+          echo "Release: $(gh release view "$TAG" --json url -q .url)"
