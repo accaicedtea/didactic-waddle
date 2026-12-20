@@ -95,7 +95,7 @@
 
     .downloads {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
       margin-bottom: 8px;
     }
@@ -315,8 +315,12 @@
       justify-content: space-between;
     }
 
+    @media (max-width: 860px) {
+      .downloads { grid-template-columns: 1fr; }
+    }
+
     @media (max-width: 760px) {
-      .downloads, .grid { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
       header.top nav { display: none; }
       .hero { padding-top: 32px; }
     }
@@ -327,7 +331,7 @@
     <header class="top">
       <span class="dot" title="Pronto"></span>
       <span class="wordmark">StreamTube</span>
-      <span class="meta mono">v2.9.0</span>
+      <span class="meta mono">v2.9.1</span>
       <span class="spacer"></span>
       <nav>
         <a href="#installa">Installa</a>
@@ -345,7 +349,19 @@
 
       <div class="downloads">
         <div class="dl">
-          <h2>Chrome · Brave · Edge</h2>
+          <h2>Brave</h2>
+          <p class="meta">Pacchetto ZIP, 9,8 MB · manifest V3</p>
+          <div class="row">
+            <a class="btn primary" href="https://github.com/accaicedtea/didactic-waddle/releases/latest/download/streamtube-brave.zip">
+              <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              Scarica per Brave
+            </a>
+            <a href="#installa" data-tab-link="brave">Come si installa</a>
+          </div>
+        </div>
+
+        <div class="dl">
+          <h2>Chrome · Edge</h2>
           <p class="meta">Pacchetto ZIP, 9,8 MB · manifest V3</p>
           <div class="row">
             <a class="btn primary" href="https://github.com/accaicedtea/didactic-waddle/releases/latest/download/streamtube-chrome.zip">
@@ -383,17 +399,36 @@
         pacchetto scaricato. Serve una volta sola, poi si aggiorna ricaricando la cartella.</p>
 
       <div class="tabs" role="tablist" aria-label="Browser">
-        <button role="tab" aria-selected="true" data-tab="chromium">Chrome, Brave, Edge</button>
+        <button role="tab" aria-selected="true" data-tab="brave">Brave</button>
+        <button role="tab" aria-selected="false" data-tab="chromium">Chrome, Edge</button>
         <button role="tab" aria-selected="false" data-tab="firefox">Firefox</button>
       </div>
 
-      <div class="panel" id="panel-chromium" role="tabpanel">
+      <div class="panel" id="panel-brave" role="tabpanel">
+        <ol class="steps">
+          <li><strong>Scarica e estrai <code>streamtube-brave.zip</code>.</strong> Windows: tasto destro sul file →
+            <em>Estrai tutto</em>. macOS: doppio clic. Linux:
+            <code>unzip streamtube-brave.zip -d streamtube</code>. Dentro la cartella deve esserci
+            <code>manifest.json</code>.</li>
+          <li>Apri <code>brave://extensions</code>.</li>
+          <li>Attiva <strong>Modalità sviluppatore</strong> (interruttore in alto a destra).</li>
+          <li>Clicca <strong>Carica estensione non pacchettizzata</strong> e scegli la cartella estratta.</li>
+          <li>Fissa l'icona di StreamTube sulla barra del browser: apri un sito con un video, avvia la
+            riproduzione e clicca l'icona per vedere gli stream.</li>
+        </ol>
+        <p class="note">Gli Shields di Brave non bloccano l'estensione. L'estensione resta installata finché
+          la cartella estratta non viene spostata o cancellata; per aggiornarla sostituisci i file e premi
+          “Ricarica” in <code>brave://extensions</code>. È lo stesso pacchetto Chromium (manifest V3) usato
+          da Chrome ed Edge.</p>
+      </div>
+
+      <div class="panel" id="panel-chromium" role="tabpanel" hidden>
         <ol class="steps">
           <li><strong>Scarica e estrai lo ZIP.</strong> Windows: tasto destro sul file → <em>Estrai tutto</em>.
             macOS: doppio clic. Linux: <code>unzip streamtube-chrome.zip -d streamtube</code>.
             Dentro la cartella deve esserci <code>manifest.json</code>.</li>
-          <li>Apri la pagina delle estensioni del browser: <code>chrome://extensions</code>,
-            <code>brave://extensions</code> oppure <code>edge://extensions</code>.</li>
+          <li>Apri la pagina delle estensioni del browser: <code>chrome://extensions</code> oppure
+            <code>edge://extensions</code>.</li>
           <li>Attiva <strong>Modalità sviluppatore</strong> (interruttore in alto a destra; su Edge si chiama
             <em>Modalità sviluppo</em>).</li>
           <li>Clicca <strong>Carica estensione non pacchettizzata</strong> (Edge: <em>Carica decompressa</em>) e
@@ -467,6 +502,8 @@
     <section id="domande">
       <h2>Domande</h2>
       <ul class="plain">
+        <li><strong>Funziona su Brave?</strong> Sì, con un pacchetto dedicato (<code>streamtube-brave.zip</code>):
+          si carica da <code>brave://extensions</code> come su Chrome. È lo stesso manifest V3 di Chrome/Edge.</li>
         <li><strong>Serve un account o un sito preferito?</strong> No: il sito si imposta dalle
           impostazioni (pulsante con le levette nella popup) oppure si lascia vuoto.</li>
         <li><strong>Perché il browser chiede il permesso “tutti i siti”?</strong> L'estensione deve
@@ -482,7 +519,7 @@
     </section>
 
     <footer>
-      <span>StreamTube 2.9.0 · licenza Apache 2.0</span>
+      <span>StreamTube 2.9.1 · licenza Apache 2.0</span>
       <span><a href="https://github.com/accaicedtea/didactic-waddle">Codice su GitHub</a> ·
         <a href="https://github.com/accaicedtea/didactic-waddle/releases">Tutte le versioni</a></span>
     </footer>

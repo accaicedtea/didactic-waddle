@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "StreamTube – Stream Downloader",
-  "version": "2.9.0",
+  "version": "2.9.1",
   "description": "Rileva e scarica stream HLS/DASH e file media da qualunque sito, con unione audio/video tramite ffmpeg e supporto YouTube.",
   "permissions": [
     "storage",

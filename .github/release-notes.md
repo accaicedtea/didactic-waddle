@@ -1,4 +1,4 @@
-## StreamTube 2.9.0
+## StreamTube 2.9.1
 
 Estensione per Brave, Chrome, Edge e Firefox: rileva gli stream video della pagina (HLS, DASH, YouTube), unisce audio e video con ffmpeg e salva intere stagioni. Funziona su Windows, macOS e Linux.
 
@@ -6,18 +6,26 @@ Estensione per Brave, Chrome, Edge e Firefox: rileva gli stream video della pagi
 
 | File | Per |
 |------|-----|
-| `streamtube-chrome.zip` | Chrome, Brave, Edge (manifest V3) |
+| `streamtube-brave.zip` | Brave (manifest V3, stesso pacchetto di Chrome/Edge) |
+| `streamtube-chrome.zip` | Chrome, Edge (manifest V3) |
 | `streamtube-firefox.zip` | Firefox — caricamento temporaneo da `about:debugging` |
 | `streamtube-firefox.xpi` | Firefox Developer Edition / Nightly / ESR (installazione permanente senza firma) |
 
 ### Installazione
 
-**Chrome · Brave · Edge** (Windows, macOS, Linux)
+**Brave** (Windows, macOS, Linux)
 
-1. Scarica ed estrai `streamtube-chrome.zip` (dentro deve esserci `manifest.json`).
-2. Apri `chrome://extensions` (o `brave://extensions`, `edge://extensions`).
+1. Scarica ed estrai `streamtube-brave.zip` (dentro deve esserci `manifest.json`).
+2. Apri `brave://extensions`.
 3. Attiva **Modalità sviluppatore**.
 4. **Carica estensione non pacchettizzata** → scegli la cartella estratta.
+
+**Chrome · Edge** (Windows, macOS, Linux)
+
+1. Scarica ed estrai `streamtube-chrome.zip` (dentro deve esserci `manifest.json`).
+2. Apri `chrome://extensions` (o `edge://extensions`).
+3. Attiva **Modalità sviluppatore** (Edge: *Modalità sviluppo*).
+4. **Carica estensione non pacchettizzata** (Edge: *Carica decompressa*) → scegli la cartella estratta.
 
 **Firefox**
 

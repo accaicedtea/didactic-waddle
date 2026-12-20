@@ -8,9 +8,12 @@ Rileva gli stream di un sito, li scarica e, quando audio e video sono separati, 
 Pagina di installazione: **https://accaicedtea.github.io/didactic-waddle/**
 Release con i pacchetti: **https://github.com/accaicedtea/didactic-waddle/releases/latest**
 
-- **Chrome / Brave / Edge**: scarica `streamtube-chrome.zip`, estrailo, apri `chrome://extensions`
-  (o `brave://extensions`, `edge://extensions`), attiva *Modalità sviluppatore* e premi
-  *Carica estensione non pacchettizzata* scegliendo la cartella estratta.
+- **Brave**: scarica `streamtube-brave.zip`, estrailo, apri `brave://extensions`, attiva
+  *Modalità sviluppatore* e premi *Carica estensione non pacchettizzata* scegliendo la cartella
+  estratta. È lo stesso pacchetto Chromium (manifest V3) di Chrome/Edge.
+- **Chrome / Edge**: scarica `streamtube-chrome.zip`, estrailo, apri `chrome://extensions`
+  (o `edge://extensions`), attiva *Modalità sviluppatore* e premi *Carica estensione non
+  pacchettizzata* scegliendo la cartella estratta.
 - **Firefox**: scarica `streamtube-firefox.zip`, estrailo, apri
   `about:debugging#/runtime/this-firefox` → *Carica componente aggiuntivo temporaneo…* → `manifest.json`.
   Per l'installazione permanente serve Firefox Developer Edition / Nightly / ESR con
@@ -49,7 +52,7 @@ nel comando per estrarre lo ZIP (`Estrai tutto`, doppio clic, `unzip`).
 ## Build e release automatica
 
 Il workflow GitHub Actions `.github/workflows/release.yml` esegue test, build e pubblica la
-release `v<versione di manifest.json>` con i tre pacchetti, sia su push di un tag `v*` sia
+release `v<versione di manifest.json>` con i quattro pacchetti (Brave, Chrome, Firefox ZIP/XPI), sia su push di un tag `v*` sia
 manualmente da Actions → *Build e release* → *Run workflow*. Per usare un sito predefinito nel
 pacchetto imposta la variabile di repository `STREAMTUBE_SITE_URL` (Settings → Variables).
 
@@ -59,10 +62,10 @@ pacchetto imposta la variabile di repository `STREAMTUBE_SITE_URL` (Settings →
 
 Il build crea:
 
-- `dist/chrome/` e `dist/streamtube-chrome.zip` (brave, chrome, edge)
+- `dist/chrome/`, `dist/streamtube-chrome.zip` (Chrome, Edge) e `dist/streamtube-brave.zip` (Brave)
 - `dist/firefox/` e `dist/streamtube-firefox.zip` / `.xpi`
 
-**Brave/Chrome (sviluppo o condivisione locale)**: estrai lo ZIP, apri `brave://extensions`,
+**Brave/Chrome (sviluppo o condivisione locale)**: estrai lo ZIP, apri `brave://extensions` o `chrome://extensions`,
 attiva *Developer mode*, scegli *Load unpacked* e seleziona la cartella. Per la distribuzione
 pubblica serve il Chrome Web Store.
 
@@ -72,7 +75,7 @@ il pacchetto va firmato su addons.mozilla.org (AMO); in alternativa si usa Firef
 Edition/Nightly con la firma obbligatoria disattivata.
 
 Dopo un aggiornamento ricarica l'estensione **e la pagina del sito**. La popup mostra la
-versione in alto: deve essere **v2.9.0**.
+versione in alto: deve essere **v2.9.1**.
 
 ## Sito preferito e impostazioni
 
@@ -149,7 +152,7 @@ singolo file. La cartella predefinita assoluta si cambia dalle impostazioni del 
 4. Gli stream **BLOB/MSE** sono solo informativi: non hanno un file scaricabile (spesso DRM).
 
 Se la popup è vuota: ricarica l'estensione, ricarica la pagina e verifica che la versione sia
-v2.9.0. Gli errori di download vengono mostrati in basso nella popup.
+v2.9.1. Gli errori di download vengono mostrati in basso nella popup.
 
 ## Limiti (importanti)
 

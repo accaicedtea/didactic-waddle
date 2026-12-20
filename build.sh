@@ -58,11 +58,13 @@ def pack(source, dest):
 
 
 pack('dist/chrome', 'dist/streamtube-chrome.zip')
+shutil.copyfile('dist/streamtube-chrome.zip', 'dist/streamtube-brave.zip')
 pack('dist/firefox', 'dist/streamtube-firefox.zip')
 shutil.copyfile('dist/streamtube-firefox.zip', 'dist/streamtube-firefox.xpi')
 PY
 
-echo "Chrome/Brave: dist/chrome  ->  dist/streamtube-chrome.zip"
+echo "Chrome/Edge:  dist/chrome  ->  dist/streamtube-chrome.zip"
+echo "Brave:        dist/chrome  ->  dist/streamtube-brave.zip"
 echo "Firefox:      dist/firefox ->  dist/streamtube-firefox.zip (.xpi)"
 if [ -n "$SITE_URL" ]; then
   echo "Sito predefinito: $SITE_URL"
